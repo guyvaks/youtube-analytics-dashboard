@@ -1,0 +1,17 @@
+# Large data files — download separately
+*.csv
+!youtube_analytics_dataset.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+.DS_Store
