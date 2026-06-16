@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 
-from utils.data_loader import load_rec_cleaned, load_analytics, get_kpis, SAMPLE_SIZE
+from utils.data_loader import load_rec_cleaned, load_analytics, get_kpis, SAMPLE_SIZE, rec_data_available
 from utils.charts import (
     bar_category_rate, horizontal_bar, heatmap,
     histogram, scatter, pie, box, violin, PALETTE,
@@ -20,20 +20,28 @@ st.set_page_config(
 st.sidebar.title("▶️ YouTube Analytics")
 st.sidebar.caption(f"Recommendation dataset sampled to {SAMPLE_SIZE:,} rows for performance.")
 
-PAGES = [
-    "🏠 Overview",
-    "🧹 Data Cleaning",
-    "📊 Recommendation Analysis",
-    "👥 User Behavior",
-    "🎬 Video Performance",
-    "📈 Content Strategy",
-]
-page = st.sidebar.radio("Navigate", PAGES)
-
 # ── Load data ─────────────────────────────────────────────────────────────────
-rec, clean_stats = load_rec_cleaned(sample=True)
+HAS_REC = rec_data_available()
+if HAS_REC:
+    rec, clean_stats = load_rec_cleaned(sample=True)
+else:
+    rec, clean_stats = pd.DataFrame(), {}
 ana = load_analytics()
-kpis = get_kpis(rec, ana)
+kpis = get_kpis(rec, ana) if HAS_REC else {}
+
+if not HAS_REC:
+    st.sidebar.warning("⚠️ קובץ ה-Recommendation (82MB) לא זמין בסביבה זו. העמודים הרלוונטיים מושבתים.")
+    PAGES = ["🏠 Overview", "🎬 Video Performance", "📈 Content Strategy"]
+else:
+    PAGES = [
+        "🏠 Overview",
+        "🧹 Data Cleaning",
+        "📊 Recommendation Analysis",
+        "👥 User Behavior",
+        "🎬 Video Performance",
+        "📈 Content Strategy",
+    ]
+page = st.sidebar.radio("Navigate", PAGES)
 
 # ═════════════════════════════════════════════════════════════════════════════
 # PAGE: Overview

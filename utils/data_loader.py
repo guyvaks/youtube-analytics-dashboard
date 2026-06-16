@@ -20,8 +20,14 @@ CATEGORY_MAP = {
 SAMPLE_SIZE = 100_000
 
 
+def rec_data_available() -> bool:
+    return REC_CSV.exists()
+
+
 @st.cache_data(show_spinner="Loading recommendation data...")
 def load_rec_raw() -> pd.DataFrame:
+    if not REC_CSV.exists():
+        return pd.DataFrame()
     df = pd.read_csv(REC_CSV, low_memory=False)
     return df
 
