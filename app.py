@@ -27,7 +27,7 @@ if HAS_REC:
 else:
     rec, clean_stats = pd.DataFrame(), {}
 ana = load_analytics()
-kpis = get_kpis(rec, ana) if HAS_REC else {}
+kpis = get_kpis(rec, ana)
 
 if not HAS_REC:
     st.sidebar.warning("⚠️ קובץ ה-Recommendation (82MB) לא זמין בסביבה זו. העמודים הרלוונטיים מושבתים.")
@@ -50,13 +50,14 @@ if page == "🏠 Overview":
     st.title("YouTube Analytics Dashboard")
     st.markdown("An end-to-end analysis of **1M recommendation events** and **10K video analytics** records.")
 
-    st.markdown("### 📌 Recommendation Dataset KPIs")
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Records (sample)", f"{kpis['rec_rows']:,}")
-    c2.metric("Recommendation Rate", f"{kpis['rec_rec_rate']:.1f}%")
-    c3.metric("Click-Through Rate", f"{kpis['rec_ctr']:.1f}%")
-    c4.metric("Comment Rate", f"{kpis['rec_comment_rate']:.1f}%")
-    c5.metric("Subscribe Rate", f"{kpis['rec_sub_rate']:.1f}%")
+    if HAS_REC:
+        st.markdown("### 📌 Recommendation Dataset KPIs")
+        c1, c2, c3, c4, c5 = st.columns(5)
+        c1.metric("Records (sample)", f"{kpis['rec_rows']:,}")
+        c2.metric("Recommendation Rate", f"{kpis['rec_rec_rate']:.1f}%")
+        c3.metric("Click-Through Rate", f"{kpis['rec_ctr']:.1f}%")
+        c4.metric("Comment Rate", f"{kpis['rec_comment_rate']:.1f}%")
+        c5.metric("Subscribe Rate", f"{kpis['rec_sub_rate']:.1f}%")
 
     st.markdown("### 📌 Analytics Dataset KPIs")
     a1, a2, a3 = st.columns(3)
@@ -66,12 +67,17 @@ if page == "🏠 Overview":
 
     st.markdown("---")
     col1, col2 = st.columns(2)
-    with col1:
-        st.markdown("#### Recommendation Dataset — column overview")
-        st.dataframe(rec.describe(include="all").T, use_container_width=True)
-    with col2:
-        st.markdown("#### Analytics Dataset — column overview")
-        st.dataframe(ana.describe(include="all").T, use_container_width=True)
+    if HAS_REC:
+        with col1:
+            st.markdown("#### Recommendation Dataset — column overview")
+            st.dataframe(rec.describe(include="all").T, use_container_width=True)
+        with col2:
+            st.markdown("#### Analytics Dataset — column overview")
+            st.dataframe(ana.describe(include="all").T, use_container_width=True)
+    else:
+        with col1:
+            st.markdown("#### Analytics Dataset — column overview")
+            st.dataframe(ana.describe(include="all").T, use_container_width=True)
 
 # ═════════════════════════════════════════════════════════════════════════════
 # PAGE: Data Cleaning

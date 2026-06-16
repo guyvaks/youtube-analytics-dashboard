@@ -79,14 +79,18 @@ def load_rec_cleaned(sample: bool = True) -> tuple[pd.DataFrame, dict]:
 
 
 def get_kpis(rec: pd.DataFrame, ana: pd.DataFrame) -> dict:
-    return {
-        "rec_rows": len(rec),
-        "rec_rec_rate": rec["recommended"].mean() * 100,
-        "rec_ctr": rec["clicked"].mean() * 100,
-        "rec_comment_rate": rec["commented"].mean() * 100,
-        "rec_sub_rate": rec["subscribed_after"].mean() * 100,
+    kpis = {
         "ana_rows": len(ana),
         "ana_avg_engagement": ana["engagement_rate"].mean() * 100,
         "ana_avg_views": ana["view_count"].mean(),
         "ana_avg_likes": ana["like_count"].mean(),
     }
+    if not rec.empty:
+        kpis.update({
+            "rec_rows": len(rec),
+            "rec_rec_rate": rec["recommended"].mean() * 100,
+            "rec_ctr": rec["clicked"].mean() * 100,
+            "rec_comment_rate": rec["commented"].mean() * 100,
+            "rec_sub_rate": rec["subscribed_after"].mean() * 100,
+        })
+    return kpis
