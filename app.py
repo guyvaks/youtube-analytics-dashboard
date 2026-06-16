@@ -18,21 +18,39 @@ st.set_page_config(
 
 # ── Sidebar ──────────────────────────────────────────────────────────────────
 st.sidebar.title("▶️ YouTube Analytics")
-st.sidebar.caption(f"Recommendation dataset sampled to {SAMPLE_SIZE:,} rows for performance.")
 
 # ── Load data ─────────────────────────────────────────────────────────────────
 HAS_REC = rec_data_available()
+
 if HAS_REC:
     rec, clean_stats = load_rec_cleaned(sample=True)
+    uploaded_rec = None
 else:
-    rec, clean_stats = pd.DataFrame(), {}
+    st.sidebar.markdown("### 📂 העלאת Recommendation Dataset")
+    uploaded_rec = st.sidebar.file_uploader(
+        "העלה את קובץ youtube recommendation dataset.csv",
+        type=["csv"],
+        help="הקובץ גדול (82MB) — ההעלאה עשויה לקחת כדקה"
+    )
+    if uploaded_rec is not None:
+        with st.spinner("טוען ומנקה נתונים..."):
+            df_raw = pd.read_csv(uploaded_rec, low_memory=False)
+            df_raw = df_raw.sample(n=min(SAMPLE_SIZE, len(df_raw)), random_state=42).reset_index(drop=True)
+            from utils.data_loader import clean_rec
+            rec, clean_stats = clean_rec(df_raw)
+            HAS_REC = True
+        st.sidebar.success("✅ הקובץ נטען בהצלחה!")
+    else:
+        rec, clean_stats = pd.DataFrame(), {}
+
 ana = load_analytics()
 kpis = get_kpis(rec, ana)
 
 if not HAS_REC:
-    st.sidebar.warning("⚠️ קובץ ה-Recommendation (82MB) לא זמין בסביבה זו. העמודים הרלוונטיים מושבתים.")
+    st.sidebar.info("⬆️ העלה את קובץ ה-CSV כדי לפתוח את כל העמודים.")
     PAGES = ["🏠 Overview", "🎬 Video Performance", "📈 Content Strategy"]
 else:
+    st.sidebar.caption(f"Recommendation dataset sampled to {SAMPLE_SIZE:,} rows.")
     PAGES = [
         "🏠 Overview",
         "🧹 Data Cleaning",
